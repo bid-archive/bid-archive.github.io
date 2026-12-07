@@ -206,10 +206,19 @@ td.cheap,td.dear{font-size:12px;font-weight:700}
 .bigmap{height:min(70vh,640px);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--raised);position:relative;margin-bottom:20px}
 .mpin{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;background:#ffffff;color:#121212;border:1.5px solid #121212;border-radius:10px;padding:4px 8px;font:500 11px/1.25 "Noto Sans KR",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap;position:relative}
 .mpin b{font:800 13px/1.2 "Archivo","Noto Sans KR",sans-serif}
-.mpin span{max-width:96px;overflow:hidden;text-overflow:ellipsis;color:#55554e}
+.mpin .nm{max-width:96px;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:11px}
+.mpin .ap{font-size:10.5px;color:#6b6b64}
+.mpin .dt{font:700 10px/1.3 "Archivo","Noto Sans KR",sans-serif;color:#6b6b64}
+.mpin.cand .dt{color:#c6f432} .mpin.rec .dt{color:#3d3d38}
+.mpin .mk{color:#121212;font-weight:700}
+.mpin.cand .ap.mk{color:#f4f4f0} .mpin.rec .ap.mk{color:#121212}
+.mpin i{font-style:normal;font:800 11px/1.3 "Archivo","Noto Sans KR",sans-serif;margin-top:2px;padding:0 5px;border-radius:5px}
+.mpin i.dn{color:#d92d20} .mpin i.nw{color:#55554e}
+.mpin.cand .ap{color:#b9b9b2} .mpin.cand i.dn{color:#ff6b5e} .mpin.cand i.nw{color:#b9b9b2}
+.mpin.rec .ap{color:#3d3d38} .mpin.rec i{background:#121212} .mpin.rec i.dn{color:#ff6b5e} .mpin.rec i.nw{color:#c6f432}
 .mpin::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#121212;border-bottom:0}
-.mpin.cand{background:#121212;color:#f4f4f0} .mpin.cand span{color:#b9b9b2}
-.mpin.rec{background:#c6f432;border-color:#121212} .mpin.rec span{color:#121212}
+.mpin.cand{background:#121212;color:#f4f4f0}
+.mpin.rec{background:#c6f432;border-color:#121212}
 .mpin:focus-visible{outline:2px solid #c6f432;outline-offset:2px}
 .herobtn{justify-self:start;border:1px solid var(--lime);background:transparent;color:var(--lime);border-radius:12px;height:42px;padding:0 16px;font:700 14px var(--f-body);cursor:pointer}
 .herobtn:hover{background:var(--lime);color:var(--on-lime)}
@@ -854,7 +863,7 @@ async function drawPins(r){
     const c=await coordOf(x);if(tok!==BIG.token)return;if(!c)continue;
     const pos=new K.maps.LatLng(c[0],c[1]);bounds.extend(pos);n++;
     const d=document.createElement("button");d.className="mpin"+(x.rec?" rec":x.cand?" cand":"");
-    d.innerHTML=`<b>${eok(x.min)}</b><span>${esc(x.name.replace(/아파트$/,""))}</span>`;
+    const ds=disc(x),pa=x.appr&&x.min<x.appr?Math.round((1-x.min/x.appr)*100):0,pt=ds!=null?(ds>0?[ds+"%↓","dn"]:ds<0?["+"+(-ds)+"%","nw"]:["시세 수준","nw"]):pa?["감 "+pa+"%↓","dn"]:["신건","nw"];const dd=days(x.date);d.innerHTML=`<span class="dt">${md(x.date).replace(" ","")} · ${dd?"D-"+dd:"오늘"}</span><span class="nm">${esc(x.name.replace(/아파트$/,""))}</span><span class="ap">감 ${eok(x.appr)}</span>${x.mkt?`<span class="ap mk">실 ${eok(x.mkt)}</span>`:""}<b>최 ${eok(x.min)}</b><i class="${pt[1]}">${pt[0]}</i>`;
     d.onclick=()=>openSheet(x);
     const ov=new K.maps.CustomOverlay({position:pos,content:d,yAnchor:1.15,clickable:true,zIndex:x.rec?3:x.cand?2:1});BIG.ovs.push(ov)}
   if(BIG.cl)BIG.cl.addMarkers(BIG.ovs);else BIG.ovs.forEach(o=>o.setMap(BIG.map));
