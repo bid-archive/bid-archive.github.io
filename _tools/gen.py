@@ -43,7 +43,8 @@ SRC=json.load(open('src/cases.json'))
 TK=json.load(open('/home/claude/busan/taken.json'))
 TAKEN=set(TK['cases'])
 RJ=json.load(open('rights.json'))
-PICK={"2025타경5437":dict(rec=True,pred=350000000,note="같은 단지 5월 낙찰 18명 입찰"),"2025타경102229":dict(rec=True,pred=145000000),"2025타경101933":dict(rec=True,pred=None)}
+PICK={}  # 2026-12-07 부산 bid PICK 전부 해제
+# 이전: {"2025타경5437":dict(rec=True,pred=350000000,note="같은 단지 5월 낙찰 18명 입찰"),"2025타경102229":dict(rec=True,pred=145000000),"2025타경101933":dict(rec=True,pred=None)}
 D=[]
 cnt={}
 for c in SRC: cnt[c['case']]=cnt.get(c['case'],0)+1
